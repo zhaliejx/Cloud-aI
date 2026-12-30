@@ -12,17 +12,31 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-build-${{ github.ref }}
+  group: android-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build debug APK
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
+    name: Build DSH Go arm64 APK with Skydive support
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      FLUTTER_VERSION: 3.47.7
+      NODE_VERSION: 24.22.3
+      TZ: Asia/Manila
     steps:
-      - name: Checkout
+      - name: Checkout harness build configuration
         uses: actions/checkout@v4
+
+      - name: Fetch pinned DSH Go source (sparse checkout)
+        run: |
+          mkdir -p upstream
+          git clone --filter=blob:none --depth 1 --no-checkout --sparse https://github.com/ccch1mneyyy/dsh-Go.git upstream/dsh-go
+          git -C upstream/dsh-go sparse-checkout set app packages runtime tooling
+          git -C upstream/dsh-go checkout --detach 8d197d8a9f0f77bdcaf953cc5c05e514425a1032
+          test -f upstream/dsh-go/app/pubspec.yaml
+          test -f upstream/dsh-go/runtime/build-runtime.sh
+          test -f upstream/dsh-go/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/skydive/SkydiveController.kt
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -30,29 +44,52 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          gradle-version: "8.9"
+          node-version: ${{ env.NODE_VERSION }}
 
-      - name: Build debug APK
-        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install runtime build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils gpgv
+
+      - name: Accept Android SDK licenses and install platform
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Resolve Flutter dependencies
+        working-directory: upstream/dsh-go/app
+        run: |
+          flutter pub get --enforce-lockfile
+          printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$FLUTTER_ROOT" > android/local.properties
+
+      - name: Build bundled Ubuntu, Node.js and DSH runtime
+        working-directory: upstream/dsh-go
+        run: bash runtime/build-runtime.sh arm64-v8a
+
+      - name: Build Android arm64 debug APK
+        working-directory: upstream/dsh-go
+        run: bash tooling/build-apk.sh --debug --no-star --no-companion --build-name 2.3.3
 
       - name: Verify APK and checksum
         run: |
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          sha256sum app/build/outputs/apk/debug/app-debug.apk
+          APK="upstream/dsh-go/app/build/app/outputs/flutter-apk/app-arm64-debug.apk"
+          test -s "$APK"
+          sha256sum "$APK"
 
-      - name: Upload installable debug APK
+      - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: aivink-harness-debug-apk-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: aivink-harness-arm64-debug-apk-${{ github.run_number }}
+          path: upstream/dsh-go/app/build/app/outputs/flutter-apk/app-arm64-debug.apk
           if-no-files-found: error
           retention-days: 30
