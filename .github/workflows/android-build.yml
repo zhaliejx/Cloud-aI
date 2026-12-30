@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p upstream
           git clone --filter=blob:none --depth 1 --no-checkout --sparse https://github.com/ccch1mneyyy/dsh-Go.git upstream/dsh-go
+          git -C upstream/dsh-go fetch --depth 1 origin 8d197d8a9f0f77bdcaf953cc5c05e514425a1032
           git -C upstream/dsh-go sparse-checkout set app packages runtime tooling
           git -C upstream/dsh-go checkout --detach 8d197d8a9f0f77bdcaf953cc5c05e514425a1032
           test -f upstream/dsh-go/app/pubspec.yaml
