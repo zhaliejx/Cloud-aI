@@ -1,38 +1,35 @@
-# Aivink Harness for Android
+# Aivink Harness — Android build
 
-A native, local-first Android AI harness. The workspace and command execution stay on the phone; provider requests go directly to the endpoint configured by the user.
+This repository builds an Android arm64 APK from a pinned upstream DSH Go source revision. The upstream project is included as a Git submodule pointer at upstream/dsh-go and is fetched sparsely by GitHub Actions to avoid checking out its large non-Android assets.
 
-## Current implementation
+## Why DSH Go + Skydive
 
-- Native Kotlin and Jetpack Compose interface.
-- Configurable OpenAI-compatible Chat Completions endpoint, model ID and API key.
-- API key encrypted with Android Keystore AES-GCM before persistence.
-- App-private workspace with basic text-file creation, editing and listing.
-- Local Android shell commands run as the app UID in the app sandbox. They do not run on a remote server and do not grant root.
-- Optional Android Accessibility service for user-enabled Back, Home, Recents and focused-field text entry.
-- HTTPS-only provider requests.
-- Android APK build; minimum Android 8.0 (API 26).
+The pinned DSH Go revision already contains an Android Skydive implementation (phone/skydive/SkydiveController, SkydiveProjectionActivity and SkydiveProjectionService), so a separate Joyride code merge is unnecessary and would duplicate the same device-control path. DSH Go also includes its local Ubuntu/PRoot + Node.js + DSH runtime, configurable provider support, local file/terminal tools, Android Accessibility and optional Shizuku/ADB control.
 
-## Important implementation boundary
+The normal DSH agent/provider path can be configured with supported provider endpoints. The dedicated OpenAI Skydive transport is a separate capability and still requires valid OpenAI/Skydive account access; it is not converted into a generic provider API by this build.
 
-This is the first native harness milestone, not a complete DSH Go replacement yet. The current terminal is Android's app-scoped shell, not an Ubuntu/PRoot distribution. A managed Linux rootfs, Node.js/DSH runtime, persistent command sessions, provider tool-call orchestration, MediaProjection screen capture, live frame streaming, voice input and automated vision-to-accessibility action loop remain to be implemented and tested. The Device page states this instead of claiming those features already work.
+## Build behavior
 
-The Skydive-inspired device actions use Android Accessibility and require the user to enable the service in Android Settings. Screen capture, when implemented, will require Android's explicit MediaProjection consent. The app does not bypass Android permissions.
+Every push to main or android-harness, pull request targeting those branches, version tag, or manual workflow dispatch runs GitHub Actions. The workflow:
 
-## Provider configuration
+1. Fetches DSH Go commit 8d197d8a9f0f77bdcaf953cc5c05e514425a1032.
+2. Installs Flutter 3.47.7, Java 17 and Node.js 24.22.3.
+3. Builds the arm64 Ubuntu/PRoot, Node.js and DSH runtime bundle.
+4. Builds the arm64 Android debug APK using the upstream build script.
+5. Verifies the APK exists and publishes its SHA-256 checksum.
+6. Uploads the APK as a 30-day Actions artifact.
 
-Enter an HTTPS OpenAI-compatible API base URL, model ID and API key in Settings. Example base URL: https://api.openai.com/v1. Requests are sent directly to /chat/completions from the device. Provider compatibility varies; this milestone uses non-streaming text chat.
+Download it from GitHub → Actions → Android APK → the latest successful run → Artifacts. It is a debug build for sideload testing, not a Play Store release-signed package.
 
-## Build
+## Permissions and platform boundaries
 
-Every push to main or android-harness, pull request targeting main, version tag (v*) or manual dispatch runs GitHub Actions.
+Phone interaction uses Android Accessibility and/or the upstream Shizuku/ADB path. Screen capture requires Android's explicit MediaProjection approval. These platform permissions cannot be bypassed. The Skydive transport has OpenAI account eligibility requirements independent of the provider used for ordinary DSH agent conversations.
 
-Open Actions → Android APK and download the aivink-harness-debug-apk-* artifact. This is a debug APK for testing, not a signed Play Store release.
+## Upstream and licensing
 
-Build command: gradle --no-daemon :app:assembleDebug
+- Upstream source: https://github.com/ccch1mneyyy/dsh-Go
+- Pinned commit: https://github.com/ccch1mneyyy/dsh-Go/commit/8d197d8a9f0f77bdcaf953cc5c05e514425a1032
+- License: GNU AGPL-3.0. DSH Go copyright and license notices remain with the upstream source. Any distributed modified build must satisfy the AGPL-3.0 corresponding-source and notice requirements.
+- Joyride source is not copied or bundled; the upstream DSH Go Skydive implementation is used instead.
 
-APK output: app/build/outputs/apk/debug/app-debug.apk.
-
-## License and upstreams
-
-This initial native implementation does not copy DSH Go or Joyride source. DSH Go is AGPL-3.0 and Joyride has its own repository license; any future source reuse must preserve the applicable license and notices. The app is inspired by their publicly described local-agent and device-interaction workflows, not affiliated with either project.
+This repository is a build wrapper, not an official DSH Go or OpenAI project.
