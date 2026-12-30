@@ -80,6 +80,12 @@ jobs:
           flutter pub get --enforce-lockfile
           printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$FLUTTER_ROOT" > android/local.properties
 
+      - name: Select synchronized Termux package mirror
+        working-directory: upstream/dsh-go
+        run: |
+          sed -i 's|^TERMUX_REPO=.*|TERMUX_REPO="https://termux.librehat.com/apt/termux-main"|' runtime/build-runtime.sh
+          grep '^TERMUX_REPO=' runtime/build-runtime.sh
+
       - name: Build bundled Ubuntu, Node.js and DSH runtime
         working-directory: upstream/dsh-go
         run: bash runtime/build-runtime.sh arm64-v8a
