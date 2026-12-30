@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "org.aivink.cloudphone"
+    namespace = "org.aivink.harness"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "org.aivink.cloudphone"
+        applicationId = "org.aivink.harness"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
@@ -35,18 +35,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
-    buildFeatures {
-        compose = true
-    }
+    kotlinOptions { jvmTarget = "17" }
+    buildFeatures { compose = true }
 
     packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
+        resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     }
 }
 
@@ -58,5 +51,6 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
