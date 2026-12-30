@@ -1,0 +1,3 @@
+[submodule "upstream/dsh-go"]
+	path = upstream/dsh-go
+	url = https://github.com/ccch1mneyyy/dsh-Go.git

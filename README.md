@@ -1,51 +1,35 @@
-# CloudPhone Android
+# Aivink Harness — Android build
 
-Native Android client for the CloudPhone hosted Android environment.
+This repository builds an Android arm64 APK from a pinned upstream DSH Go source revision. The upstream project is included as a Git submodule pointer at upstream/dsh-go and is fetched sparsely by GitHub Actions to avoid checking out its large non-Android assets.
 
-## Stack
+## Why DSH Go + Skydive
 
-- Kotlin
-- Jetpack Compose / Material 3
-- Android Gradle Plugin 8.7.3
-- Java 17
-- Minimum Android version: Android 8.0 (API 26)
-- Target SDK: 35
+The pinned DSH Go revision already contains an Android Skydive implementation (phone/skydive/SkydiveController, SkydiveProjectionActivity and SkydiveProjectionService), so a separate Joyride code merge is unnecessary and would duplicate the same device-control path. DSH Go also includes its local Ubuntu/PRoot + Node.js + DSH runtime, configurable provider support, local file/terminal tools, Android Accessibility and optional Shizuku/ADB control.
 
-This is a native Android application. It is not a WebView wrapper.
+The normal DSH agent/provider path can be configured with supported provider endpoints. The dedicated OpenAI Skydive transport is a separate capability and still requires valid OpenAI/Skydive account access; it is not converted into a generic provider API by this build.
 
-## Current build
+## Build behavior
 
-The first milestone includes:
-- Native CloudPhone setup screen.
-- Persistent server endpoint setting.
-- HTTPS-only server health check at `GET /health`.
-- Explicit session status so server reachability is not confused with a running Android device.
+Every push to main or android-harness, pull request targeting those branches, version tag, or manual workflow dispatch runs GitHub Actions. The workflow:
 
-## Backend integration boundary
+1. Fetches DSH Go commit 8d197d8a9f0f77bdcaf953cc5c05e514425a1032.
+2. Installs Flutter 3.47.7, Java 17 and Node.js 24.22.3.
+3. Builds the arm64 Ubuntu/PRoot, Node.js and DSH runtime bundle.
+4. Builds the arm64 Android debug APK using the upstream build script.
+5. Verifies the APK exists and publishes its SHA-256 checksum.
+6. Uploads the APK as a 30-day Actions artifact.
 
-The Android APK does not yet start or stream a virtual Android instance. The CloudPhone backend must provide an authenticated session API and WebRTC signalling/media transport before interactive screen streaming and touch input can be enabled. The client intentionally does not pretend that a health check means a device session is ready.
+Download it from GitHub → Actions → Android APK → the latest successful run → Artifacts. It is a debug build for sideload testing, not a Play Store release-signed package.
 
-Expected health response:
+## Permissions and platform boundaries
 
-```json
-{
-  "status": "ok",
-  "service": "cloudphone"
-}
-```
+Phone interaction uses Android Accessibility and/or the upstream Shizuku/ADB path. Screen capture requires Android's explicit MediaProjection approval. These platform permissions cannot be bypassed. The Skydive transport has OpenAI account eligibility requirements independent of the provider used for ordinary DSH agent conversations.
 
-## Build
+## Upstream and licensing
 
-Every push to `main`, pull request targeting `main`, version tag (`v*`), or manual workflow dispatch runs the GitHub Actions Android build.
+- Upstream source: https://github.com/ccch1mneyyy/dsh-Go
+- Pinned commit: https://github.com/ccch1mneyyy/dsh-Go/commit/8d197d8a9f0f77bdcaf953cc5c05e514425a1032
+- License: GNU AGPL-3.0. DSH Go copyright and license notices remain with the upstream source. Any distributed modified build must satisfy the AGPL-3.0 corresponding-source and notice requirements.
+- Joyride source is not copied or bundled; the upstream DSH Go Skydive implementation is used instead.
 
-Open the repository's **Actions → Android APK** workflow and download the `cloudphone-debug-apk-*` artifact. The debug APK is installable for testing and is not a Play Store release build.
-
-Local build:
-
-```bash
-gradle --no-daemon :app:assembleDebug
-```
-
-Output:
-
-`app/build/outputs/apk/debug/app-debug.apk`
+This repository is a build wrapper, not an official DSH Go or OpenAI project.
