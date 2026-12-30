@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CloudPhone"
+rootProject.name = "AivinkHarness"
 include(":app")
