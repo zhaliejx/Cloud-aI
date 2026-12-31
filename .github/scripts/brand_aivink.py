@@ -647,7 +647,7 @@ for line in [
 ]:
     text = text.replace(line, "")
 text = re.sub(
-    r"    if \\(ref\\.watch\\(companionResidencyProvider\\.select\\(\\(s\\) => s\\.enabled\\)\\)\\) \\{\n      ref\\.watch\\(petOverlayBridgeProvider\\);\n    \\}\n",
+    r"    if \(ref\.watch\(companionResidencyProvider\.select\(\(s\) => s\.enabled\)\)\) \{\n      ref\.watch\(petOverlayBridgeProvider\);\n    \}\n",
     "",
     text,
     count=1,
