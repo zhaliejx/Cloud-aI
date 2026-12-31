@@ -64,7 +64,7 @@ mark.thumbnail((408, 408), Image.Resampling.LANCZOS)
 tile.alpha_composite(mark, ((512 - mark.width) // 2, (512 - mark.height) // 2))
 foreground = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
 mark = Image.open(logo_path).convert("RGBA")
-mark.thumbnail((420, 420), Image.Resampling.LANCZOS)
+mark.thumbnail((340, 340), Image.Resampling.LANCZOS)
 foreground.alpha_composite(mark, ((512 - mark.width) // 2, (512 - mark.height) // 2))
 
 density = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
