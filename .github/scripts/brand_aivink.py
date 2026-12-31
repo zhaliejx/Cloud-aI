@@ -50,7 +50,8 @@ if logo_bytes is None:
 import io
 with Image.open(io.BytesIO(logo_bytes)) as image:
     image = image.convert("RGBA")
-    image.thumbnail((512, 512), Image.Resampling.LANCZOS)
+    scale = min(512 / image.width, 512 / image.height)
+    image = image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))), Image.Resampling.LANCZOS)
     logo = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
     logo.alpha_composite(image, ((512 - image.width) // 2, (512 - image.height) // 2))
 logo_path = BRAND_DIR / "aivink_logo.png"
