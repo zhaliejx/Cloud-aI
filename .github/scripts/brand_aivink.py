@@ -627,4 +627,32 @@ text = text.replace("        const SlimModeSection(),\n", "")
 interface_page.write_text(text, encoding="utf-8")
 
 
+
+# Do not start companion/pet residency bridges or DSH's local visit-day counters.
+appdart = APP / "lib/app.dart"
+text = appdart.read_text(encoding="utf-8")
+for line in [
+    "import 'companion/companion_always_on.dart' show companionAlwaysOnOwnerProvider;\n",
+    "import 'companion/companion_residency.dart' show companionResidencyProvider;\n",
+    "import 'companion/companion_state.dart' show companionPhoneSessionsBridgeProvider;\n",
+    "import 'pets/pet_overlay_bridge.dart' show petOverlayBridgeProvider;\n",
+    "import 'pets/pet_sheets.dart';\n",
+    "import 'state/talk_days_state.dart' show talkDaysProvider;\n",
+    "import 'state/visit_days_state.dart' show visitDaysProvider;\n",
+    "      ref.watch(companionPhoneSessionsBridgeProvider);\n",
+    "    ref.watch(companionAlwaysOnOwnerProvider);\n",
+    "      ref.listen(visitDaysProvider, (_, _) {});\n",
+    "      ref.listen(talkDaysProvider, (_, _) {});\n",
+    "    PetSheets.instance.trim();\n",
+]:
+    text = text.replace(line, "")
+text = re.sub(
+    r"    if \\(ref\\.watch\\(companionResidencyProvider\\.select\\(\\(s\\) => s\\.enabled\\)\\)\\) \\{\n      ref\\.watch\\(petOverlayBridgeProvider\\);\n    \\}\n",
+    "",
+    text,
+    count=1,
+)
+appdart.write_text(text, encoding="utf-8")
+
+
 print("AIVink Go branding applied: package=xyz.aivink.go, dark/mint defaults, AIVink logo/icon, clean About/onboarding, upstream telemetry disabled.", flush=True)
