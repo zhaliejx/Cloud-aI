@@ -668,13 +668,13 @@ text = interface_page.read_text(encoding="utf-8")
 text = text.replace("import '../web/dsh_web_launcher.dart';\n", "")
 text = text.replace("for (final m in UiMode.values)", "for (final m in UiMode.values.where((m) => m != UiMode.web))")
 text = re.sub(
-    r"        SettingsSection\\(\n          title: l10n\\.commonWeb,\n          spot: Spots\\.webApp,[\\s\\S]*?\n        \\),\n",
+    r"        SettingsSection\(\n          title: l10n\.commonWeb,\n          spot: Spots\.webApp,[\s\S]*?\n        \),\n",
     "",
     text,
     count=1,
 )
 text = re.sub(
-    r"        // The host's own: only once it has said what it keeps\\.\n        if \\(engine != null && namespaces.any\\(engine.served\\)\\)\n          \.\.\.schemaFormGroups\\(\\[[\\s\\S]*?\\], settings: engine\\),\n",
+    r"        // The host's own: only once it has said what it keeps\.\n        if \(engine != null && namespaces.any\(engine.served\)\)\n          \.\.\.schemaFormGroups\(\[[\s\S]*?\], settings: engine\),\n",
     "",
     text,
     count=1,
