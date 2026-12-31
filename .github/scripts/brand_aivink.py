@@ -530,25 +530,25 @@ voice.write_text(text, encoding="utf-8")
 # Strip the setup-flow usage ledger hooks and its consent/upgrade notices.
 text = root_gate.read_text(encoding="utf-8")
 text = re.sub(
-    r"  void Function\\(UsageOutcome, \\{UsageOperation\\? actual\\}\\)\\? _setupUsage;\\n\\n  void _observeSetup\\(UsageOperation kind\\) \\{[\\s\\S]*?\\n  \\}\\n\\n",
+    r"  void Function\\(UsageOutcome, \\{UsageOperation\\? actual\\}\\)\\? _setupUsage;\n\n  void _observeSetup\\(UsageOperation kind\\) \\{[\\s\\S]*?\n  \\}\n\n",
     "",
     text,
     count=1,
 )
 text = re.sub(
-    r"    if \\(step == null\\) \\{\\n      _setupUsage\\?\\.call\\(UsageOutcome\\.ready\\);\\n      _setupUsage = null;\\n    \\}\\n",
+    r"    if \\(step == null\\) \\{\n      _setupUsage\\?\\.call\\(UsageOutcome\\.ready\\);\n      _setupUsage = null;\n    \\}\n",
     "",
     text,
     count=1,
 )
 for line in [
-    "    _observeSetup(UsageOperation.onboardingLocal);\\n",
-    "    _observeSetup(UsageOperation.onboardingRemote);\\n",
-    "    _observeSetup(UsageOperation.onboardingTavern);\\n",
-    "    _setupUsage?.call(UsageOutcome.cancelled);\\n",
-    "      _setupUsage = null;\\n",
-    "    unawaited(showUsagePrivacyNotice(context, platform: ref.read(operatingSystemProvider)));\\n",
-    "import '../../usage/usage_stats.dart';\\n",
+    "    _observeSetup(UsageOperation.onboardingLocal);\n",
+    "    _observeSetup(UsageOperation.onboardingRemote);\n",
+    "    _observeSetup(UsageOperation.onboardingTavern);\n",
+    "    _setupUsage?.call(UsageOutcome.cancelled);\n",
+    "      _setupUsage = null;\n",
+    "    unawaited(showUsagePrivacyNotice(context, platform: ref.read(operatingSystemProvider)));\n",
+    "import '../../usage/usage_stats.dart';\n",
 ]:
     text = text.replace(line, "")
 root_gate.write_text(text, encoding="utf-8")
@@ -556,7 +556,7 @@ root_gate.write_text(text, encoding="utf-8")
 # Remove the usage-analytics controls from Privacy settings.
 privacy = APP / "lib/ui/settings/privacy_page.dart"
 text = privacy.read_text(encoding="utf-8")
-text = text.replace("import 'usage_stats_section.dart';\\n", "")
+text = text.replace("import 'usage_stats_section.dart';\n", "")
 privacy.write_text(text, encoding="utf-8")
 
 print("AIVink Go branding applied: package=xyz.aivink.go, dark/mint defaults, AIVink logo/icon, clean About/onboarding, upstream telemetry disabled.", flush=True)
