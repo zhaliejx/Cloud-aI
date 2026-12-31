@@ -190,7 +190,7 @@ abstract final class AppInfo {
   static const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '1.0.0+1');
   static String get displayVersion {
     final parts = version.split('+');
-    return parts.length == 2 ? '\${parts[0]} (\${parts[1]})' : version;
+    return parts.length == 2 ? '${parts[0]} (${parts[1]})' : version;
   }
 
   static const name = 'AIVink Go';
@@ -240,7 +240,7 @@ import 'settings_widgets.dart';
 
 String installedVersionLabel(WidgetRef ref) {
   final installed = ref.watch(appUpdateProvider.select((s) => s.current));
-  return installed.build == null ? installed.name : '\${installed.name} (\${installed.build})';
+  return installed.build == null ? installed.name : '${installed.name} (${installed.build})';
 }
 
 class AboutPage extends ConsumerWidget {
@@ -361,8 +361,8 @@ class OfficialChannelsPage extends StatelessWidget {
           index: 0,
           child: OnboardingHeader(
             icon: AppIcons.info,
-            iconBackground: colors.primaryContainer,
-            iconColor: colors.onPrimaryContainer,
+            iconBackground: colors.warningContainer,
+            iconColor: colors.onWarningContainer,
             title: 'Welcome to AIVink Go',
             message: 'AIVink Go brings your AI providers, local tools, files, and Android controls into one workspace.',
           ),
