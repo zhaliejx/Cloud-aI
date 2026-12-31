@@ -505,7 +505,7 @@ usage_net.write_text(text, encoding="utf-8")
 # Remove the upstream post-launch analytics prompt and privacy-page usage switch.
 root_gate = APP / "lib/ui/shell/root_gate.dart"
 text = root_gate.read_text(encoding="utf-8")
-text = text.replace("import 'usage_upgrade_notice.dart';\\n", "")
+text = text.replace("import 'usage_upgrade_notice.dart';\n", "")
 text = text.replace(
     "child = UsageUpgradeNotice(child: widget.home ?? const ModeHome());",
     "child = widget.home ?? const ModeHome();",
@@ -514,14 +514,14 @@ root_gate.write_text(text, encoding="utf-8")
 
 privacy = APP / "lib/ui/settings/privacy_page.dart"
 text = privacy.read_text(encoding="utf-8")
-text = text.replace("        const UsageStatsSection(),\\n", "")
+text = text.replace("        const UsageStatsSection(),\n", "")
 privacy.write_text(text, encoding="utf-8")
 
 # Voice recognition and chat metrics remain local functionality, but their upstream analytics hooks are removed.
 voice = APP / "lib/ui/chat/voice/chat_voice.dart"
 text = voice.read_text(encoding="utf-8")
 text = text.replace(
-    "    onRecognized: () {\\n      if (mounted()) ref.read(usageStatsProvider.notifier).count(UsageCount.voice);\\n    },\\n",
+    "    onRecognized: () {\n      if (mounted()) ref.read(usageStatsProvider.notifier).count(UsageCount.voice);\n    },\n",
     "",
 )
 voice.write_text(text, encoding="utf-8")
