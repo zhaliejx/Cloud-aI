@@ -580,4 +580,51 @@ text = re.sub(
 text = text.replace("import 'app_icon_picker.dart';\n", "")
 appearance_page.write_text(text, encoding="utf-8")
 
+
+# Keep the first-run path focused on the AIVink harness, not upstream companion modes.
+flow = APP / "lib/ui/onboarding/onboarding_flow.dart"
+text = flow.read_text(encoding="utf-8")
+text = text.replace("        onTavern: widget.onTavern,\n", "")
+flow.write_text(text, encoding="utf-8")
+
+slim_page = APP / "lib/ui/onboarding/slim_step.dart"
+slim_page.write_text("""import 'package:flutter/material.dart';
+
+import '../theme/theme.dart';
+import 'onboarding_scaffold.dart';
+
+class SlimStepPage extends StatelessWidget {
+  const SlimStepPage({super.key, required this.onDone});
+
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = DshColors.of(context);
+    return OnboardingScaffold(
+      children: [
+        const Spacer(),
+        OnboardingHeader(
+          icon: Icons.tune_rounded,
+          iconBackground: colors.warningContainer,
+          iconColor: colors.onWarningContainer,
+          title: 'Your AIVink workspace',
+          message: 'AIVink Go keeps the focus on AI chat, local tools, files, and Android device controls.',
+        ),
+        const Spacer(flex: 2),
+        FilledButton(onPressed: onDone, child: const Text('Continue')),
+      ],
+    );
+  }
+}
+""", encoding="utf-8")
+
+# The upstream slim-mode feature catalogue is not exposed in AIVink settings.
+interface_page = APP / "lib/ui/settings/interface_page.dart"
+text = interface_page.read_text(encoding="utf-8")
+text = text.replace("import 'slim_mode_section.dart';\n", "")
+text = text.replace("        const SlimModeSection(),\n", "")
+interface_page.write_text(text, encoding="utf-8")
+
+
 print("AIVink Go branding applied: package=xyz.aivink.go, dark/mint defaults, AIVink logo/icon, clean About/onboarding, upstream telemetry disabled.", flush=True)
