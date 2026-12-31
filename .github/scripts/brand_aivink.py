@@ -564,12 +564,12 @@ privacy.write_text(text, encoding="utf-8")
 appearance_page = APP / "lib/ui/settings/appearance/appearance_page.dart"
 text = appearance_page.read_text(encoding="utf-8")
 text = re.sub(
-    r"        SettingsSection\\(\\n          title: l10n\\.pluginsAppIcon,[\\s\\S]*?\\n        \\),\\n",
+    r"        SettingsSection\(\n          title: l10n\.pluginsAppIcon,[\s\S]*?\n        \),\n",
     "",
     text,
     count=1,
 )
-text = text.replace("import 'app_icon_picker.dart';\\n", "")
+text = text.replace("import 'app_icon_picker.dart';\n", "")
 appearance_page.write_text(text, encoding="utf-8")
 
 print("AIVink Go branding applied: package=xyz.aivink.go, dark/mint defaults, AIVink logo/icon, clean About/onboarding, upstream telemetry disabled.", flush=True)
