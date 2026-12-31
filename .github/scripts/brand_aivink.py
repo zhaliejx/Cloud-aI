@@ -462,6 +462,7 @@ text = text.replace(
 class SlimModeState {
   const SlimModeState({this.hidden = _aivinkDefaultHiddenFeatures, this.loaded = false});"""
 )
+text = text.replace("    var hidden = const <SlimFeature>{};", "    var hidden = _aivinkDefaultHiddenFeatures;")
 text = text.replace(
     "      hidden = {for (final name in prefs.getStringList(key) ?? const <String>[]) ?names[name]};",
     """      final saved = prefs.getStringList(key);
@@ -471,7 +472,7 @@ text = text.replace(
 )
 slim.write_text(text, encoding="utf-8")
 
-# AIVink's signature dark surface and mint accent are the fresh-install defaults.
+# AIVink's signature dark surface and electric-blue accent are the fresh-install defaults.
 appearance = APP / "lib/state/appearance_state.dart"
 text = appearance.read_text(encoding="utf-8")
 text = text.replace("this.source = AccentSource.preset,", "this.source = AccentSource.custom,")
