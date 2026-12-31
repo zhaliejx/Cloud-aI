@@ -283,7 +283,7 @@ class AboutPage extends ConsumerWidget {
               Text(AppInfo.name, style: theme.textTheme.titleLarge),
               const SizedBox(height: 6),
               Text(AppInfo.slogan, textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(color: colors.textSecondary)),
+                style: theme.textTheme.bodyMedium?.copyWith(color: colors.textTertiary)),
               const SizedBox(height: 12),
               Text(
                 'A local-first AI harness for your providers, tools, files, and Android device.',
