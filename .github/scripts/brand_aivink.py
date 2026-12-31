@@ -475,8 +475,8 @@ slim.write_text(text, encoding="utf-8")
 appearance = APP / "lib/state/appearance_state.dart"
 text = appearance.read_text(encoding="utf-8")
 text = text.replace("this.source = AccentSource.preset,", "this.source = AccentSource.custom,")
-text = text.replace("this.customColor = defaultCustom,", "this.customColor = 0xFF35E6B8,")
-text = text.replace("static const defaultCustom = 0xFF5F7A55;", "static const defaultCustom = 0xFF35E6B8;")
+text = text.replace("this.customColor = defaultCustom,", "this.customColor = 0xFF3B82F6,")
+text = text.replace("static const defaultCustom = 0xFF5F7A55;", "static const defaultCustom = 0xFF3B82F6;")
 appearance.write_text(text, encoding="utf-8")
 
 settings = APP / "lib/state/settings_state.dart"
