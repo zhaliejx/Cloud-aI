@@ -9,7 +9,7 @@
 - Official AIVink website: https://aivink.xyz
 - Source repository: https://github.com/zhaliejx/Cloud-aI
 - Launcher icon and in-app brand mark: the official AIVink logo, fetched from AIVink's published logo assets during CI.
-- Default appearance: dark interface with AIVink mint accent.
+- Default appearance: dark interface with AIVink electric-blue accent.
 
 The build overlay in `.github/scripts/brand_aivink.py` applies the brand assets and product identity to a pinned DSH Go source revision. It also replaces the upstream About/onboarding copy, disables the upstream anonymous usage reporter and star prompt, and hides the unrelated companion, tavern, pet, whale-island, and community surfaces by default. Core AI, provider, local runtime, file, terminal, plugin, and phone-control functionality is retained.
 
