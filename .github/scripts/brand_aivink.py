@@ -67,7 +67,7 @@ mark = Image.open(logo_path).convert("RGBA")
 mark.thumbnail((340, 340), Image.Resampling.LANCZOS)
 foreground.alpha_composite(mark, ((512 - mark.width) // 2, (512 - mark.height) // 2))
 
-density = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
+density = {"xxxhdpi": 4, "xxhdpi": 3, "xhdpi": 2, "hdpi": 1.5, "mdpi": 1}
 for folder in RES.glob("mipmap-*"):
     if not folder.is_dir() or folder.name == "mipmap-anydpi-v26":
         continue
