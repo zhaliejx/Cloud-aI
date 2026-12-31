@@ -226,7 +226,7 @@ abstract final class AppInfo {
   static const authorXUrl = 'https://x.com/cccch1mneyyyy';
   static const authorGithubUrl = 'https://github.com/ccch1mneyyy';
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
-  static const remoteConsole = 'https://aivink.xyz';
+  static const remoteConsole = 'https://dsh.r2049.cn/app';
   static const remoteProject = 'liguobao/ds-harness-remote';
   static const remoteProjectUrl = 'https://github.com/\u0024remoteProject';
 }
