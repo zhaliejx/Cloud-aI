@@ -60,11 +60,11 @@ print(f"Using AIVink logo: {source_url}; source={Image.open(logo_path).size}", f
 # Build a dark AIVink launcher tile and a transparent adaptive foreground.
 tile = Image.new("RGBA", (512, 512), (5, 8, 10, 255))
 mark = Image.open(logo_path).convert("RGBA")
-mark.thumbnail((408, 408), Image.Resampling.LANCZOS)
+mark = mark.resize((408, 408), Image.Resampling.LANCZOS)
 tile.alpha_composite(mark, ((512 - mark.width) // 2, (512 - mark.height) // 2))
 foreground = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
 mark = Image.open(logo_path).convert("RGBA")
-mark.thumbnail((340, 340), Image.Resampling.LANCZOS)
+mark = mark.resize((340, 340), Image.Resampling.LANCZOS)
 foreground.alpha_composite(mark, ((512 - mark.width) // 2, (512 - mark.height) // 2))
 
 density = {"xxxhdpi": 4, "xxhdpi": 3, "xhdpi": 2, "hdpi": 1.5, "mdpi": 1}
