@@ -530,13 +530,13 @@ voice.write_text(text, encoding="utf-8")
 # Strip the setup-flow usage ledger hooks and its consent/upgrade notices.
 text = root_gate.read_text(encoding="utf-8")
 text = re.sub(
-    r"  void Function\\(UsageOutcome, \\{UsageOperation\\? actual\\}\\)\\? _setupUsage;\n\n  void _observeSetup\\(UsageOperation kind\\) \\{[\\s\\S]*?\n  \\}\n\n",
+    r"  void Function\(UsageOutcome, \{UsageOperation\? actual\}\)\? _setupUsage;\n\n  void _observeSetup\(UsageOperation kind\) \{[\s\S]*?\n  \}\n\n",
     "",
     text,
     count=1,
 )
 text = re.sub(
-    r"    if \\(step == null\\) \\{\n      _setupUsage\\?\\.call\\(UsageOutcome\\.ready\\);\n      _setupUsage = null;\n    \\}\n",
+    r"    if \(step == null\) \{\n      _setupUsage\?\.call\(UsageOutcome\.ready\);\n      _setupUsage = null;\n    \}\n",
     "",
     text,
     count=1,
