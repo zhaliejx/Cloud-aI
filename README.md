@@ -1,35 +1,51 @@
-# Aivink Harness — Android build
+# AIVink Go
 
-This repository builds an Android arm64 APK from a pinned upstream DSH Go source revision. The upstream project is included as a Git submodule pointer at upstream/dsh-go and is fetched sparsely by GitHub Actions to avoid checking out its large non-Android assets.
+**AIVink Go** is AIVink's independently maintained, refurbished version of [DSH Go](https://github.com/ccch1mneyyy/dsh-Go). It brings AI provider access, a local Linux runtime, files, terminal tools, and Android device interaction into one Android workspace.
 
-## Why DSH Go + Skydive
+## Product identity
 
-The pinned DSH Go revision already contains an Android Skydive implementation (phone/skydive/SkydiveController, SkydiveProjectionActivity and SkydiveProjectionService), so a separate Joyride code merge is unnecessary and would duplicate the same device-control path. DSH Go also includes its local Ubuntu/PRoot + Node.js + DSH runtime, configurable provider support, local file/terminal tools, Android Accessibility and optional Shizuku/ADB control.
+- App name: **AIVink Go**
+- Android application ID: `xyz.aivink.go`
+- Official AIVink website: https://aivink.xyz
+- Source repository: https://github.com/zhaliejx/Cloud-aI
+- Launcher icon and in-app brand mark: the official AIVink logo, fetched from AIVink's published logo assets during CI.
+- Default appearance: dark interface with AIVink mint accent.
 
-The normal DSH agent/provider path can be configured with supported provider endpoints. The dedicated OpenAI Skydive transport is a separate capability and still requires valid OpenAI/Skydive account access; it is not converted into a generic provider API by this build.
+The build overlay in `.github/scripts/brand_aivink.py` applies the brand assets and product identity to a pinned DSH Go source revision. It also replaces the upstream About/onboarding copy, disables the upstream anonymous usage reporter and star prompt, and hides the unrelated companion, tavern, pet, whale-island, and community surfaces by default. Core AI, provider, local runtime, file, terminal, plugin, and phone-control functionality is retained.
 
-## Build behavior
+## Included capabilities
 
-Every push to main or android-harness, pull request targeting those branches, version tag, or manual workflow dispatch runs GitHub Actions. The workflow:
+- App-managed Ubuntu/PRoot environment with Node.js and DSH runtime.
+- Configurable AI provider endpoints, models, and credentials.
+- Local workspaces, file operations, and terminal tools.
+- Android screen capture through the platform MediaProjection consent flow.
+- Accessibility-based phone interaction, enabled explicitly by the user.
+- Voice input and local runtime management.
 
-1. Fetches DSH Go commit 8d197d8a9f0f77bdcaf953cc5c05e514425a1032.
-2. Installs Flutter 3.47.7, Java 17 and Node.js 24.22.3.
-3. Builds the arm64 Ubuntu/PRoot, Node.js and DSH runtime bundle.
-4. Builds the arm64 Android debug APK using the upstream build script.
-5. Verifies the APK exists and publishes its SHA-256 checksum.
+OpenAI Skydive access remains a separate OpenAI service requirement; configurable provider support does not bypass or replace that service.
+
+## Build
+
+Every push to `main`, pull request targeting `main`, version tag, or manual workflow dispatch runs GitHub Actions.
+
+The workflow:
+1. Checks out the wrapper repository.
+2. Fetches the pinned DSH Go source revision `8d197d8a9f0f77bdcaf953cc5c05e514425a1032`.
+3. Applies the AIVink Go branding overlay and official logo.
+4. Builds the bundled ARM64 Ubuntu/PRoot, Node.js, and DSH runtime.
+5. Builds and verifies the ARM64 Android APK.
 6. Uploads the APK as a 30-day Actions artifact.
 
-Download it from GitHub → Actions → Android APK → the latest successful run → Artifacts. It is a debug build for sideload testing, not a Play Store release-signed package.
+Download the latest build from **GitHub → Actions → AIVink Go Android APK → Artifacts**. The workflow produces a debug APK for sideload testing, not a Play Store release-signed package.
 
-## Permissions and platform boundaries
+## Attribution and license
 
-Phone interaction uses Android Accessibility and/or the upstream Shizuku/ADB path. Screen capture requires Android's explicit MediaProjection approval. These platform permissions cannot be bypassed. The Skydive transport has OpenAI account eligibility requirements independent of the provider used for ordinary DSH agent conversations.
+AIVink Go is a refurbished and independently maintained version of DSH Go, originally created by **ccch1mneyyy and contributors**:
 
-## Upstream and licensing
+- Upstream project: https://github.com/ccch1mneyyy/dsh-Go
+- Pinned upstream revision: https://github.com/ccch1mneyyy/dsh-Go/commit/8d197d8a9f0f77bdcaf953cc5c05e514425a1032
+- License: **GNU Affero General Public License v3.0 (AGPL-3.0)**
 
-- Upstream source: https://github.com/ccch1mneyyy/dsh-Go
-- Pinned commit: https://github.com/ccch1mneyyy/dsh-Go/commit/8d197d8a9f0f77bdcaf953cc5c05e514425a1032
-- License: GNU AGPL-3.0. DSH Go copyright and license notices remain with the upstream source. Any distributed modified build must satisfy the AGPL-3.0 corresponding-source and notice requirements.
-- Joyride source is not copied or bundled; the upstream DSH Go Skydive implementation is used instead.
+Upstream copyright and license notices remain with the source. The build-time modifications are provided in this repository so the corresponding source can be reproduced. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [LICENSE](LICENSE).
 
-This repository is a build wrapper, not an official DSH Go or OpenAI project.
+AIVink Go is an independent derivative. It is not an official DSH Go, DeepSeek, or OpenAI release and is not endorsed by those projects or their maintainers.
