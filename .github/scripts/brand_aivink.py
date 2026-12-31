@@ -684,4 +684,4 @@ text = re.sub(
 interface_page.write_text(text, encoding="utf-8")
 
 
-print("AIVink Go branding applied: package=xyz.aivink.go, dark/mint defaults, AIVink logo/icon, clean About/onboarding, upstream telemetry disabled.", flush=True)
+print("AIVink Go branding applied: package=xyz.aivink.go, dark/electric-blue defaults, AIVink logo/icon, clean About/onboarding, upstream telemetry disabled.", flush=True)
