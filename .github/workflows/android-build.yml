@@ -83,6 +83,10 @@ jobs:
           flutter pub get --enforce-lockfile
           printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$FLUTTER_ROOT" > android/local.properties
 
+      - name: Regenerate AIVink localized strings
+        working-directory: upstream/dsh-go/app
+        run: python3 tool/l10n_merge.py
+
       - name: Select synchronized Termux package mirror
         working-directory: upstream/dsh-go
         run: |
