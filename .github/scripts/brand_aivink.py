@@ -489,7 +489,7 @@ settings.write_text(text, encoding="utf-8")
 l10n = APP / "lib/l10n/parts"
 for arb in l10n.glob("*.arb"):
     data = arb.read_text(encoding="utf-8")
-    data = data.replace("DSH Go", "AIVink Go").replace("DSH", "AIVink")
+    data = data.replace("DSH Go", "AIVink Go")
     arb.write_text(data, encoding="utf-8")
 
 # Remove upstream brand mentions from the in-app English guide copy, without changing source identifiers.
@@ -653,6 +653,33 @@ text = re.sub(
     count=1,
 )
 appdart.write_text(text, encoding="utf-8")
+
+
+
+# Remove DSH Web, DS Bot and DSH-hosted profile sharing from the AIVink feature catalogue.
+catalog = APP / "lib/ui/features/feature_catalog.dart"
+text = catalog.read_text(encoding="utf-8")
+text = text.replace("const _communityItems = {'forum', 'community'};", "const _communityItems = {'forum', 'community', 'ds-bot', 'share-profile', 'web'};")
+catalog.write_text(text, encoding="utf-8")
+
+# Remove the DSH Web mode and its host-side settings from the Interface page.
+interface_page = APP / "lib/ui/settings/interface_page.dart"
+text = interface_page.read_text(encoding="utf-8")
+text = text.replace("import '../web/dsh_web_launcher.dart';\n", "")
+text = text.replace("for (final m in UiMode.values)", "for (final m in UiMode.values.where((m) => m != UiMode.web))")
+text = re.sub(
+    r"        SettingsSection\\(\n          title: l10n\\.commonWeb,\n          spot: Spots\\.webApp,[\\s\\S]*?\n        \\),\n",
+    "",
+    text,
+    count=1,
+)
+text = re.sub(
+    r"        // The host's own: only once it has said what it keeps\\.\n        if \\(engine != null && namespaces.any\\(engine.served\\)\\)\n          \.\.\.schemaFormGroups\\(\\[[\\s\\S]*?\\], settings: engine\\),\n",
+    "",
+    text,
+    count=1,
+)
+interface_page.write_text(text, encoding="utf-8")
 
 
 print("AIVink Go branding applied: package=xyz.aivink.go, dark/mint defaults, AIVink logo/icon, clean About/onboarding, upstream telemetry disabled.", flush=True)
