@@ -481,7 +481,7 @@ settings.write_text(text, encoding="utf-8")
 l10n = APP / "lib/l10n/parts"
 for arb in l10n.glob("*.arb"):
     data = arb.read_text(encoding="utf-8")
-    data = data.replace("DSH Go", "AIVink Go")
+    data = data.replace("DSH Go", "AIVink Go").replace("DSH", "AIVink")
     arb.write_text(data, encoding="utf-8")
 
 # Remove upstream brand mentions from the in-app English guide copy, without changing source identifiers.
@@ -491,5 +491,39 @@ if guide_dir.exists():
         data = doc.read_text(encoding="utf-8")
         data = data.replace("DSH Go", "AIVink Go")
         doc.write_text(data, encoding="utf-8")
+
+
+# AIVink Go does not participate in DSH Go's anonymous usage-reporting service.
+usage_net = APP / "lib/usage/usage_net.dart"
+text = usage_net.read_text(encoding="utf-8")
+text = text.replace(
+    "static bool active = kReleaseMode || usageEndpointFrom(_endpointOverride) != null;",
+    "static bool active = false;",
+)
+usage_net.write_text(text, encoding="utf-8")
+
+# Remove the upstream post-launch analytics prompt and privacy-page usage switch.
+root_gate = APP / "lib/ui/shell/root_gate.dart"
+text = root_gate.read_text(encoding="utf-8")
+text = text.replace("import 'usage_upgrade_notice.dart';\\n", "")
+text = text.replace(
+    "child = UsageUpgradeNotice(child: widget.home ?? const ModeHome());",
+    "child = widget.home ?? const ModeHome();",
+)
+root_gate.write_text(text, encoding="utf-8")
+
+privacy = APP / "lib/ui/settings/privacy_page.dart"
+text = privacy.read_text(encoding="utf-8")
+text = text.replace("        const UsageStatsSection(),\\n", "")
+privacy.write_text(text, encoding="utf-8")
+
+# Voice recognition and chat metrics remain local functionality, but their upstream analytics hooks are removed.
+voice = APP / "lib/ui/chat/voice/chat_voice.dart"
+text = voice.read_text(encoding="utf-8")
+text = text.replace(
+    "    onRecognized: () {\\n      if (mounted()) ref.read(usageStatsProvider.notifier).count(UsageCount.voice);\\n    },\\n",
+    "",
+)
+voice.write_text(text, encoding="utf-8")
 
 print("AIVink Go branding applied: package=xyz.aivink.go, dark/mint defaults, AIVink logo/icon, clean About/onboarding, upstream telemetry disabled.", flush=True)
