@@ -126,9 +126,17 @@ gradle = APP / "android/app/build.gradle.kts"
 text = gradle.read_text(encoding="utf-8")
 text = text.replace('applicationId = "io.github.ccch1mneyyy.dsh_app"', 'applicationId = "xyz.aivink.go"')
 text = text.replace('runBuild -> "DSH Run"', 'runBuild -> "AIVink Go Preview"')
+text = text.replace('remoteChat -> "DSH Go Chat"', 'remoteChat -> "AIVink Go Chat"')
 text = text.replace('sideBuild -> "DSH Go 测试"', 'sideBuild -> "AIVink Go Dev"')
 text = text.replace('else -> "DSH Go"', 'else -> "AIVink Go"')
 gradle.write_text(text, encoding="utf-8")
+
+
+# Native notifications and foreground-service titles use a Kotlin-side app-name constant.
+native_strings = APP / "android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt"
+text = native_strings.read_text(encoding="utf-8")
+text = text.replace('const val APP_NAME = "DSH Go"', 'const val APP_NAME = "AIVink Go"')
+native_strings.write_text(text, encoding="utf-8")
 
 # The in-app wordmark is used by the drawer, welcome page, and spoken labels.
 brand = APP / "lib/ui/shell/brand_mark.dart"
